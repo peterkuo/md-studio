@@ -66,3 +66,11 @@ node tools/preview.mjs
 - **數學排版範圍**：純前端 LaTeX 渲染涵蓋常見語法（分數、二項式、根號、求和／積分／極限、希臘字母、上下標、矩陣、`cases`、黑板粗體、重音符號）；極罕見套件巨集會以原指令安全顯示，不崩潰、不依賴 KaTeX/MathJax CDN。
 - **PDF 匯出**：採瀏覽器原生 `window.print()` 搭配乾淨預覽列印樣式，零外部渲染引擎負擔，使用者於列印對話框選擇「另存為 PDF」即可。
 - **下一步**：交由 GH 發布員單線建立 `peterkuo/md-studio`、推送 `main`、啟用 Pages、線上驗收並投遞 `directory-queue`；日後若規劃移除 `Beta` 轉正，須補齊其餘 16 語系 UI 並通過 Persona QA。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T17:28:46.912Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/md-studio（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/md-studio/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs md-studio --sync --queue` 投遞至 `webApps` 待合批收錄。
