@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#2f5b4a">
+  <meta name="description" content="MD Studio — a calm, zero-upload dual-pane Markdown editor with live preview, math formulas, syntax highlighting, and HTML/PDF/MD export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MD Studio — Dual-Pane Markdown Editor">
+  <meta property="og:description" content="Write Markdown on the left, preview live on the right with math, highlighted code, and instant HTML/PDF/MD export. 100% local and offline.">
+  <title>MD Studio — Dual-Pane Markdown Editor</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./markdown.js"></script>
+  <script defer src="./samples.js"></script>
+  <script defer src="./export.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="runtimeError">Something went wrong. Your saved notes are safe.</span>
+    <button id="errorReload" type="button" data-text="reloadSafe">Reload page</button>
+  </div>
+
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appName" dir="auto">MD Studio</strong>
+        <span class="brand-meta" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <nav class="header-actions" aria-label="Primary actions">
+        <button id="notesBtn" type="button" class="btn-ghost" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm3 5h8m-8 4h8m-8 4h5"/></svg>
+          <span class="btn-label" data-text="notesBtn">Notes</span>
+        </button>
+        <button id="exportBtn" type="button" class="btn-accent" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>
+          <span class="btn-label" data-text="exportBtn">Export</span>
+        </button>
+        <button id="help" type="button" class="btn-icon" aria-label="Help" aria-haspopup="dialog">?</button>
+      </nav>
+    </header>
+
+    <div class="mode-switch" role="tablist" aria-label="View mode">
+      <button id="modeWrite" type="button" role="tab" aria-selected="true" data-text="modeWrite">Write</button>
+      <button id="modePreview" type="button" role="tab" aria-selected="false" data-text="modePreview">Preview</button>
+    </div>
+
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting toolbar">
+      <button id="tbHeading" type="button" class="tb-btn" data-md="heading" title="Heading" aria-label="Heading">H</button>
+      <button id="tbBold" type="button" class="tb-btn" data-md="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+      <button id="tbItalic" type="button" class="tb-btn" data-md="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+      <button id="tbStrike" type="button" class="tb-btn" data-md="strike" title="Strikethrough" aria-label="Strikethrough"><del>S</del></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button id="tbCode" type="button" class="tb-btn" data-md="code" title="Inline code" aria-label="Inline code">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg>
+      </button>
+      <button id="tbCodeBlock" type="button" class="tb-btn" data-md="codeblock" title="Code block" aria-label="Code block">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9 10l-2 2 2 2m6-4 2 2-2 2"/></svg>
+      </button>
+      <button id="tbQuote" type="button" class="tb-btn" data-md="quote" title="Blockquote" aria-label="Blockquote">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h4v5H6zm0 5c0 2.5-1 4-2 5m10-10h4v5h-4zm0 5c0 2.5-1 4-2 5"/></svg>
+      </button>
+      <button id="tbList" type="button" class="tb-btn" data-md="list" title="Bullet list" aria-label="Bullet list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11M5 7h.01M5 12h.01M5 17h.01"/></svg>
+      </button>
+      <button id="tbTask" type="button" class="tb-btn" data-md="task" title="Task list" aria-label="Task list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v6H4zm1.5 3 1.2 1.2 2.3-2.4M13 9h7M4 16h6v4H4m9-2h7"/></svg>
+      </button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button id="tbLink" type="button" class="tb-btn" data-md="link" title="Link" aria-label="Link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66L11.5 6.84M14 10a4 4 0 0 0-5.66 0L5.5 12.83a4 4 0 0 0 5.66 5.66l1.33-1.33"/></svg>
+      </button>
+      <button id="tbTable" type="button" class="tb-btn" data-md="table" title="Table" aria-label="Table">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg>
+      </button>
+      <button id="tbMath" type="button" class="tb-btn" data-md="math" title="Math block" aria-label="Math block">Σ</button>
+      <button id="tbRule" type="button" class="tb-btn" data-md="rule" title="Horizontal rule" aria-label="Horizontal rule">―</button>
+    </div>
+
+    <section id="workspace" class="workspace" data-mobile-view="write">
+      <div id="writePane" class="pane pane-write">
+        <textarea id="editor" spellcheck="true" autocomplete="off" autocorrect="off" dir="auto" aria-label="Markdown editor" placeholder="Start writing Markdown…"></textarea>
+      </div>
+      <div id="splitHandle" class="split-handle" role="separator" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" aria-label="Resize editor and preview panes" tabindex="0"></div>
+      <div id="previewPane" class="pane pane-preview" aria-label="Live preview">
+        <article id="preview" class="md-preview" dir="auto"></article>
+      </div>
+    </section>
+
+    <footer class="status-bar">
+      <div class="status-left">
+        <span id="activeNoteTitle" class="status-title" dir="auto"></span>
+        <span id="docStats" class="status-stats" dir="ltr">0 words · 0 chars · 1 min read</span>
+      </div>
+      <span id="saveStatus" class="status-save" data-text="savedLocal">Saved locally</span>
+    </footer>
+  </main>
+
+  <!-- Notes drawer dialog -->
+  <dialog id="notesDialog" class="dialog-panel" aria-labelledby="notesHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="notesHeading" data-text="notesTitle">Notes</h2>
+      <button id="notesClose" class="btn-icon" aria-label="Close">×</button>
+    </form>
+    <div class="notes-top">
+      <input id="noteSearch" type="search" placeholder="Search notes…" aria-label="Search notes…">
+      <button id="newNoteBtn" type="button" class="btn-accent" data-text="newNote">New note</button>
+    </div>
+    <form id="renameForm" class="rename-form" hidden>
+      <label for="renameInput" data-text="renamePrompt">Note title</label>
+      <div class="rename-row">
+        <input id="renameInput" type="text" maxlength="120" required>
+        <button type="submit" class="btn-accent" data-text="save">Save</button>
+        <button id="renameCancel" type="button" class="btn-ghost" data-text="cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="notesUndoBar" class="notes-undo-bar" role="status" hidden>
+      <span id="notesUndoText"></span>
+      <button id="notesUndoBtn" type="button" class="btn-accent" data-text="undo">Undo</button>
+    </div>
+    <ul id="noteList" class="note-list"></ul>
+    <p id="notesEmpty" class="muted" data-text="noNotesMatch" hidden>No matching notes.</p>
+  </dialog>
+
+  <!-- Export & backup dialog -->
+  <dialog id="exportDialog" class="dialog-panel" aria-labelledby="exportHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportHeading" data-text="exportTitle">Export &amp; Backup</h2>
+      <button id="exportClose" class="btn-icon" aria-label="Close">×</button>
+    </form>
+    <p class="muted" data-text="exportHint">Everything runs locally in your browser. Zero uploads.</p>
+    <div class="export-grid">
+      <button id="exportHtmlBtn" type="button" class="export-card">
+        <strong data-text="exportHtml">Export HTML</strong>
+        <span data-text="exportHtmlDesc">Standalone styled web page with math and highlighted code.</span>
+      </button>
+      <button id="exportPdfBtn" type="button" class="export-card">
+        <strong data-text="exportPdf">Export PDF</strong>
+        <span data-text="exportPdfDesc">Opens print dialog with clean preview-only layout. Choose Save as PDF.</span>
+      </button>
+      <button id="exportMdBtn" type="button" class="export-card">
+        <strong data-text="exportMd">Export Markdown</strong>
+        <span data-text="exportMdDesc">Downloads the raw .md source file.</span>
+      </button>
+    </div>
+    <div class="copy-row">
+      <button id="copyHtmlBtn" type="button" class="btn-ghost" data-text="copyHtml">Copy HTML</button>
+      <button id="copyMdBtn" type="button" class="btn-ghost" data-text="copyMd">Copy Markdown</button>
+    </div>
+    <section class="data-section">
+      <h3 data-text="dataSectionTitle">Import &amp; JSON Backup</h3>
+      <div class="data-row">
+        <button id="importMdBtn" type="button" class="btn-ghost" data-text="importMd">Import .md / .txt</button>
+        <button id="backupJsonBtn" type="button" class="btn-ghost" data-text="backupJson">Backup all notes (JSON)</button>
+        <button id="restoreJsonBtn" type="button" class="btn-ghost" data-text="restoreJson">Restore JSON backup</button>
+      </div>
+      <input id="importMdInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+      <input id="restoreJsonInput" type="file" accept=".json,application/json" hidden>
+    </section>
+  </dialog>
+
+  <!-- Help, preferences, TOC, updates & license dialog -->
+  <dialog id="helpDialog" class="dialog-panel" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="btn-icon" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-actions">
+      <button id="shareBtn" type="button" class="btn-ghost" data-text="shareApp">Share MD Studio</button>
+      <label class="lang-field">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+    </div>
+    <p data-text="helpIntro"></p>
+
+    <section class="prefs-section">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <label for="themeSelect" data-text="themeLabel">Theme</label>
+        <select id="themeSelect">
+          <option value="system" data-text="themeSystem">System</option>
+          <option value="light" data-text="themeLight">Light</option>
+          <option value="dark" data-text="themeDark">Dark</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="fontSelect" data-text="fontLabel">Preview typography</label>
+        <select id="fontSelect">
+          <option value="sans" data-text="fontSans">Clean Sans</option>
+          <option value="serif" data-text="fontSerif">Editorial Serif</option>
+        </select>
+      </div>
+      <label class="pref-check">
+        <input id="scrollSyncToggle" type="checkbox" checked>
+        <span data-text="scrollSyncLabel">Sync scroll between editor and preview</span>
+      </label>
+      <label class="pref-check">
+        <input id="lineWrapToggle" type="checkbox" checked>
+        <span data-text="wrapLabel">Wrap long lines in editor</span>
+      </label>
+    </section>
+
+    <section class="toc-section">
+      <h3 data-text="tocTitle">Outline</h3>
+      <ul id="tocList" class="toc-list"></ul>
+      <p id="tocEmpty" class="muted" data-text="tocEmpty" hidden></p>
+    </section>
+
+    <section class="guide-section">
+      <h3 data-text="shortcutsTitle">Shortcuts &amp; Writing Guide</h3>
+      <p data-text="guideShortcuts"></p>
+      <p data-text="guideSyntax"></p>
+      <p data-text="guidePrivacy"></p>
+      <p class="muted" data-text="guideBeta"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="md-studio.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗ (opens in a new tab)</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=md-studio&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" hidden></button>
+  </div>
+</body>
+</html>
