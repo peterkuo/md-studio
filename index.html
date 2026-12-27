@@ -107,70 +107,7 @@
     </footer>
   </main>
 
-  <!-- Notes drawer dialog -->
-  <dialog id="notesDialog" class="dialog-panel" aria-labelledby="notesHeading">
-    <form method="dialog" class="dialog-head">
-      <h2 id="notesHeading" data-text="notesTitle">Notes</h2>
-      <button id="notesClose" class="btn-icon" aria-label="Close">×</button>
-    </form>
-    <div class="notes-top">
-      <input id="noteSearch" type="search" placeholder="Search notes…" aria-label="Search notes…">
-      <button id="newNoteBtn" type="button" class="btn-accent" data-text="newNote">New note</button>
-    </div>
-    <form id="renameForm" class="rename-form" hidden>
-      <label for="renameInput" data-text="renamePrompt">Note title</label>
-      <div class="rename-row">
-        <input id="renameInput" type="text" maxlength="120" required>
-        <button type="submit" class="btn-accent" data-text="save">Save</button>
-        <button id="renameCancel" type="button" class="btn-ghost" data-text="cancel">Cancel</button>
-      </div>
-    </form>
-    <div id="notesUndoBar" class="notes-undo-bar" role="status" hidden>
-      <span id="notesUndoText"></span>
-      <button id="notesUndoBtn" type="button" class="btn-accent" data-text="undo">Undo</button>
-    </div>
-    <ul id="noteList" class="note-list"></ul>
-    <p id="notesEmpty" class="muted" data-text="noNotesMatch" hidden>No matching notes.</p>
-  </dialog>
-
-  <!-- Export & backup dialog -->
-  <dialog id="exportDialog" class="dialog-panel" aria-labelledby="exportHeading">
-    <form method="dialog" class="dialog-head">
-      <h2 id="exportHeading" data-text="exportTitle">Export &amp; Backup</h2>
-      <button id="exportClose" class="btn-icon" aria-label="Close">×</button>
-    </form>
-    <p class="muted" data-text="exportHint">Everything runs locally in your browser. Zero uploads.</p>
-    <div class="export-grid">
-      <button id="exportHtmlBtn" type="button" class="export-card">
-        <strong data-text="exportHtml">Export HTML</strong>
-        <span data-text="exportHtmlDesc">Standalone styled web page with math and highlighted code.</span>
-      </button>
-      <button id="exportPdfBtn" type="button" class="export-card">
-        <strong data-text="exportPdf">Export PDF</strong>
-        <span data-text="exportPdfDesc">Opens print dialog with clean preview-only layout. Choose Save as PDF.</span>
-      </button>
-      <button id="exportMdBtn" type="button" class="export-card">
-        <strong data-text="exportMd">Export Markdown</strong>
-        <span data-text="exportMdDesc">Downloads the raw .md source file.</span>
-      </button>
-    </div>
-    <div class="copy-row">
-      <button id="copyHtmlBtn" type="button" class="btn-ghost" data-text="copyHtml">Copy HTML</button>
-      <button id="copyMdBtn" type="button" class="btn-ghost" data-text="copyMd">Copy Markdown</button>
-    </div>
-    <section class="data-section">
-      <h3 data-text="dataSectionTitle">Import &amp; JSON Backup</h3>
-      <div class="data-row">
-        <button id="importMdBtn" type="button" class="btn-ghost" data-text="importMd">Import .md / .txt</button>
-        <button id="backupJsonBtn" type="button" class="btn-ghost" data-text="backupJson">Backup all notes (JSON)</button>
-        <button id="restoreJsonBtn" type="button" class="btn-ghost" data-text="restoreJson">Restore JSON backup</button>
-      </div>
-      <input id="importMdInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
-      <input id="restoreJsonInput" type="file" accept=".json,application/json" hidden>
-    </section>
-  </dialog>
-
-  <!-- Help, preferences, TOC, updates & license dialog -->
+  <!-- Help, preferences, TOC, updates & license dialog (first dialog per R168) -->
   <dialog id="helpDialog" class="dialog-panel" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
@@ -257,6 +194,82 @@
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+  </dialog>
+
+  <!-- Notes drawer dialog -->
+  <dialog id="notesDialog" class="dialog-panel" aria-labelledby="notesHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="notesHeading" data-text="notesTitle">Notes</h2>
+      <button id="notesClose" class="btn-icon" aria-label="Close">×</button>
+    </form>
+    <div class="notes-top">
+      <input id="noteSearch" type="search" placeholder="Search notes…" aria-label="Search notes…">
+      <button id="newNoteBtn" type="button" class="btn-accent" data-text="newNote">New note</button>
+    </div>
+    <form id="renameForm" class="rename-form" hidden>
+      <label for="renameInput" data-text="renamePrompt">Note title</label>
+      <div class="rename-row">
+        <input id="renameInput" type="text" maxlength="120" required>
+        <button type="submit" class="btn-accent" data-text="save">Save</button>
+        <button id="renameCancel" type="button" class="btn-ghost" data-text="cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="notesUndoBar" class="notes-undo-bar" role="status" hidden>
+      <span id="notesUndoText"></span>
+      <button id="notesUndoBtn" type="button" class="btn-accent" data-text="undo">Undo</button>
+    </div>
+    <ul id="noteList" class="note-list"></ul>
+    <p id="notesEmpty" class="muted" data-text="noNotesMatch" hidden>No matching notes.</p>
+  </dialog>
+
+  <!-- Export & backup dialog -->
+  <dialog id="exportDialog" class="dialog-panel" aria-labelledby="exportHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="exportHeading" data-text="exportTitle">Export &amp; Backup</h2>
+      <button id="exportClose" class="btn-icon" aria-label="Close">×</button>
+    </form>
+    <p class="muted" data-text="exportHint">Everything runs locally in your browser. Zero uploads.</p>
+    <div class="export-grid">
+      <button id="exportHtmlBtn" type="button" class="export-card">
+        <strong data-text="exportHtml">Export HTML</strong>
+        <span data-text="exportHtmlDesc">Standalone styled web page with math and highlighted code.</span>
+      </button>
+      <button id="exportPdfBtn" type="button" class="export-card">
+        <strong data-text="exportPdf">Export PDF</strong>
+        <span data-text="exportPdfDesc">Opens print dialog with clean preview-only layout. Choose Save as PDF.</span>
+      </button>
+      <button id="exportMdBtn" type="button" class="export-card">
+        <strong data-text="exportMd">Export Markdown</strong>
+        <span data-text="exportMdDesc">Downloads the raw .md source file.</span>
+      </button>
+    </div>
+    <div class="copy-row">
+      <button id="copyHtmlBtn" type="button" class="btn-ghost" data-text="copyHtml">Copy HTML</button>
+      <button id="copyMdBtn" type="button" class="btn-ghost" data-text="copyMd">Copy Markdown</button>
+    </div>
+    <section class="data-section">
+      <h3 data-text="dataSectionTitle">Import &amp; JSON Backup</h3>
+      <div class="data-row">
+        <button id="importMdBtn" type="button" class="btn-ghost" data-text="importMd">Import .md / .txt</button>
+        <button id="backupJsonBtn" type="button" class="btn-ghost" data-text="backupJson">Backup all notes (JSON)</button>
+        <button id="restoreJsonBtn" type="button" class="btn-ghost" data-text="restoreJson">Restore JSON backup</button>
+      </div>
+      <input id="importMdInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+      <input id="restoreJsonInput" type="file" accept=".json,application/json" hidden>
+    </section>
+  </dialog>
+
+  <!-- Confirm restore dialog (replaces window.confirm per R099) -->
+  <dialog id="confirmDialog" class="dialog-panel" aria-labelledby="confirmHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmHeading" data-text="restoreJson">Restore JSON backup</h2>
+      <button id="confirmClose" class="btn-icon" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage" class="muted"></p>
+    <div class="dialog-actions">
+      <button id="confirmCancelBtn" type="button" class="btn-ghost" data-text="cancel">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="btn-accent" data-text="restoreJson">Restore JSON backup</button>
+    </div>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite">

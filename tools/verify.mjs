@@ -151,9 +151,28 @@ test('history stays on demand and archive index is valid', () => {
   assert.doesNotMatch(worker, /\.\/history\//);
   assert.doesNotMatch(read('offline.html'), /id="versions"|\.\/history\/|src="\.\/versions\.js"/);
   const rows = JSON.parse(read('history/index.json'));
-  assert.ok(Array.isArray(rows) && rows.length === 0);
-  assert.deepEqual(readdirSync('history').sort(), ['index.json']);
-  assert.match(fixedHTML(read('offline.html'), 'v001', read('LICENSE')), /Content-Security-Policy/);
+  const blocked = JSON.parse(read('tools/blocked-versions.json'));
+  assert.ok(Array.isArray(rows) && Array.isArray(blocked));
+  const files = ['index.json'];
+  let previous = Infinity;
+  for (const { version, date, commit } of rows) {
+    assert.match(version, /^v\d{3,}$/);
+    assert.ok(!blocked.includes(version), version + ' is blocked');
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(commit, /^[0-9a-f]{40}$/);
+    const num = Number(version.slice(1));
+    assert.ok(num > 0 && num < previous);
+    previous = num;
+    const f = version + '.html';
+    files.push(f);
+    const archived = read('history/' + f);
+    assert.ok(archived.includes("const RELEASE = '" + version + "';"));
+    assert.match(archived, /Content-Security-Policy.*default-src 'none'/);
+    assert.match(archived, /MIT License/);
+  }
+  assert.deepEqual(readdirSync('history').sort(), files.sort());
+  const curRel = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
+  assert.match(fixedHTML(read('offline.html'), curRel, read('LICENSE')), /Content-Security-Policy/);
 });
 
 test('preview server allows every local asset referenced by index.html and sw.js', () => {

@@ -692,6 +692,25 @@
     showToast(dict().exportDoneJson);
   };
 
+  const confirmDialog = el('confirmDialog');
+  let confirmResolver = null;
+  function openConfirmDialog(message) {
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+      el('confirmMessage').textContent = message;
+      confirmDialog.showModal();
+    });
+  }
+  function finishConfirm(ok) {
+    if (confirmDialog.open) confirmDialog.close();
+    const r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(ok);
+  }
+  el('confirmOkBtn').onclick = () => finishConfirm(true);
+  el('confirmCancelBtn').onclick = () => finishConfirm(false);
+  confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
+
   el('restoreJsonBtn').onclick = () => el('restoreJsonInput').click();
   el('restoreJsonInput').onchange = async e => {
     const file = e.target.files?.[0];
@@ -700,7 +719,7 @@
     try {
       const text = await file.text();
       const data = MDStorage.parseBackupPayload(text);
-      if (!confirm(dict().restoreConfirm)) return;
+      if (!(await openConfirmDialog(dict().restoreConfirm))) return;
       const map = new Map(state.notes.map(n => [n.id, n]));
       for (const incoming of data.notes) map.set(incoming.id, incoming);
       state.notes = [...map.values()].sort((a, b) => b.updatedAt - a.updatedAt);

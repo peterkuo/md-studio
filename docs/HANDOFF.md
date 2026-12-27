@@ -74,3 +74,9 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/md-studio/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs md-studio --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 P0/P1 修繕（v002 · Beta，2026-12-27）
+- **修復手機 390px 嚴重垂直破版**：`.shell` 原以固定 4 列 `grid-template-rows: auto auto minmax(0, 1fr) auto` 排佈，手機 `.mode-switch` 顯示後變成 5 個子節點，導致 `.toolbar` 誤佔 `1fr` 產生 300px 空白並壓扁 `#editor` 僅剩 2 行；改用 `display: flex; flex-direction: column;` 搭配 `.workspace { flex: 1 1 0; min-height: 0; }`，實測手機 `toolbarRect={top:124, h:53}`、`editorRect={top:177, h:638}`。
+- **工具列與觸控尺寸**：手機 `.toolbar` 明確啟用橫向捲動且 `.tb-btn`／`.mode-switch button` 全擴至 `≥44×44px`（`smallCount=0`）。
+- **補齊 R105 與移除原生對話框（R099）**：`style.css` 新增全域 `[hidden] { display: none !important; }`；`app.js` 還原 JSON 備份 `confirm()` 改為自訂 `<dialog id="confirmDialog">`；`#helpDialog` 移至 `<dialog>` 首位（R168）。
+- **驗收**：更新 `tools/verify.mjs` 支援已封存歷史版本檢驗（修正原 `rows.length === 0` 寫死斷言），`verify.mjs` 13/13、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates；已封存 `history/v001.html`。
