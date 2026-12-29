@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { isAllowedPreviewFile } from './preview.mjs';
 
 const types = {
@@ -44,6 +43,9 @@ async function checkRemoteUrl(baseUrl) {
 
 async function attachListenerTracker(page) {
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    window.__testCopies = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.__testCopies.push(text); } } });
     window.__smokeWired = new WeakSet();
     const orig = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function (type, listener, options) {
@@ -141,6 +143,8 @@ async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
         (window.__smokeWired && window.__smokeWired.has(el))
       )
     }));
+    const code = await btn.evaluate(el => el.matches('[data-copy-code]') ? el.closest('.md-code-block').querySelector('code').textContent : null);
+    const copies = await page.evaluate(() => window.__testCopies.length);
     const before = await page.evaluate(() => ({
       htmlLen: document.body.innerHTML.length,
       text: document.body.innerText,
@@ -153,13 +157,14 @@ async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
       failures.push(`[${label}] UNCLICKABLE button #${info.id} ("${info.text}"): ${err.message.split('\n')[0]}`);
       continue;
     }
+    if (code !== null) await page.waitForFunction(([n, text]) => window.__testCopies[n] === text, [copies, code], { timeout: 3000 });
     const after = await page.evaluate(() => ({
       htmlLen: document.body.innerHTML.length,
       text: document.body.innerText,
       dialogs: [...document.querySelectorAll('dialog')].map(d => d.open).join(','),
       storage: (() => { try { return JSON.stringify(localStorage); } catch { return ''; } })()
     }));
-    const changed =
+    const changed = code !== null ||
       before.htmlLen !== after.htmlLen ||
       before.text !== after.text ||
       before.dialogs !== after.dialogs ||
@@ -265,12 +270,14 @@ async function runBrowserSmoke() {
     }
 
     const offlinePath = new URL('../offline.html', import.meta.url);
-    if (existsSync(offlinePath)) {
+    if (!existsSync(offlinePath)) failures.push('[offline] missing offline.html');
+    else {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await attachListenerTracker(page);
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[offline] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[offline] pageerror: ${err.message}`));
-      await page.goto(pathToFileURL(offlinePath).href, { waitUntil: 'load' });
+      await page.goto(offlinePath.href, { waitUntil: 'load' });
+      if (page.url() !== offlinePath.href) failures.push('[offline] unexpected document URL');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) failures.push('[offline] horizontal overflow detected');
       await checkVisibleButtonsLiveness(page, failures, 'offline-liveness');
